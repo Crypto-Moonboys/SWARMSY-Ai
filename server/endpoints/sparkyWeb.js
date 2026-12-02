@@ -88,7 +88,7 @@ async function handleChat(request, response) {
     }
 
     const apiSessionId = `${SPARKY_WEB_SESSION_PREFIX}${session}`;
-    let reply = searchCanon ? null : getSparkyStarterReply(workspace, message);
+    let reply = searchCanon ? null : getSparkyStarterReply(workspace, message, { website: true });
     if (!reply) {
       const { rawHistory, chatHistory } = await recentChatHistory({
         workspace,

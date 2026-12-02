@@ -257,3 +257,14 @@ test("website starter buttons never present the desktop /img tool or a large PFP
   assert.match(brand.body.reply, /do NOT need a Moonboy/i);
   assert.equal(endpoint.state.completions.length, 0);
 });
+
+test("desktop SPARKY starter retains local AnythingLLM identity when no website context is passed", () => {
+  const { getSparkyStarterReply } = require("../utils/sparky/starterReplies");
+  const desktop = { slug: "sparky" };
+  assert.equal(getSparkyStarterReply(desktop, "WHAT IS THIS WEBSITE"), null);
+  assert.equal(getSparkyStarterReply(desktop, "Am I inside AnythingLLM?"), null);
+  assert.match(getSparkyStarterReply(desktop, "Map the tools, bots and automation needed."), /AnythingLLM tools/);
+  assert.match(getSparkyStarterReply(desktop, "I have a Moonboy\/PFP to build."), /Character name/);
+  assert.match(getSparkyStarterReply(desktop, "WHAT IS THIS WEBSITE", { website: true }), /website service/i);
+  assert.match(getSparkyStarterReply(desktop, "Map the tools, bots and automation needed.", { website: true }), /website SPARKY chat/i);
+});

@@ -201,14 +201,14 @@ const WEBSITE_INTRO = [
 
 const WEBSITE_IDENTITY_QUERY = /^(?:what (?:is|does) (?:this|the) (?:website|site|page)|what website is this|where am i|is this (?:website |site )?anythingllm|am i (?:in|inside|using) anythingllm)(?:[.!?]+)?$/i;
 
-function getSparkyStarterReply(workspace = null, message = "") {
+function getSparkyStarterReply(workspace = null, message = "", { website = false } = {}) {
   if (workspace?.slug !== SPARKY_WORKSPACE_SLUG) return null;
   const normalizedMessage = normalizeStarterMessage(message);
-  if (WEBSITE_IDENTITY_QUERY.test(normalizedMessage)) return WEBSITE_INTRO;
+  if (website && WEBSITE_IDENTITY_QUERY.test(normalizedMessage)) return WEBSITE_INTRO;
   const starterMessage = Object.keys(STARTER_REPLIES).find(
     (starter) => normalizeStarterMessage(starter) === normalizedMessage
   );
-  return starterMessage ? (WEBSITE_STARTERS[starterMessage] || STARTER_REPLIES[starterMessage]) : null;
+  return starterMessage ? ((website && WEBSITE_STARTERS[starterMessage]) || STARTER_REPLIES[starterMessage]) : null;
 }
 
 module.exports = {
