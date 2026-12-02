@@ -163,7 +163,7 @@ test("pins the canonical workspace and retains only scoped conversation history"
   assert.equal(endpoint.state.completions[0].userPrompt, "@agent /reset");
   assert.match(
     endpoint.state.completions[0].systemPrompt,
-    /## Creator Empire Blueprint[\s\S]+website's manual SPARKY workflow/
+    /CURRENT PUBLIC WEBSITE CHAT[\s\S]+website's manual SPARKY workflow/
   );
   assert.equal(endpoint.state.writes[0].apiSessionId, `sparky-web:${session}`);
   assert.equal(
@@ -267,4 +267,18 @@ test("desktop SPARKY starter retains local AnythingLLM identity when no website 
   assert.match(getSparkyStarterReply(desktop, "I have a Moonboy\/PFP to build."), /Character name/);
   assert.match(getSparkyStarterReply(desktop, "WHAT IS THIS WEBSITE", { website: true }), /website service/i);
   assert.match(getSparkyStarterReply(desktop, "Map the tools, bots and automation needed.", { website: true }), /website SPARKY chat/i);
+});
+
+test("website chat uses a concise web-only creative prompt, never the desktop AnythingLLM pack", async () => {
+  const endpoint = harness();
+  const result = await endpoint.send(request({ message: "Build an original street-art character" }));
+  assert.equal(result.status, 200);
+  const prompt = endpoint.state.completions[0].systemPrompt;
+  assert.match(prompt, /hands-on creative director/);
+  assert.match(prompt, /keep their existing names and IP/i);
+  assert.match(prompt, /not a desktop AI application/i);
+  assert.match(prompt, /ai-user\.html/);
+  assert.ok(prompt.length < 8_000, "web system prompt should not ship the long desktop-only packs");
+  assert.doesNotMatch(prompt, /## Creator Empire Blueprint/);
+  assert.doesNotMatch(prompt, /You are SPARKY, the underground creator operating layer inside AnythingLLM/);
 });
