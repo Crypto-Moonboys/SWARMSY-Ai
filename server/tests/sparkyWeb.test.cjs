@@ -218,23 +218,39 @@ test("uses the existing starter workflow and supplies only approved public canon
   );
 });
 
-
 test("public website identity does not masquerade as a visitor's local AnythingLLM app", async () => {
   const endpoint = harness();
-  for (const message of ["WHAT IS THIS WEBSITE", "What is this site?", "Am I inside AnythingLLM?"]) {
+  for (const message of [
+    "WHAT IS THIS WEBSITE",
+    "What is this site?",
+    "Am I inside AnythingLLM?",
+  ]) {
     const result = await endpoint.send(request({ message }));
     assert.equal(result.status, 200);
     assert.match(result.body.reply, /Crypto Moonboys/);
-    assert.match(result.body.reply, /not an AnythingLLM application on your computer/i);
+    assert.match(
+      result.body.reply,
+      /not an AnythingLLM application on your computer/i
+    );
     assert.match(result.body.reply, /cryptomoonboys.com\/ai-user.html/);
   }
-  assert.equal(endpoint.state.completions.length, 0, "site identity is deterministic and requires no model");
-  assert.equal(endpoint.state.writes.length, 3, "same conversation record policy is retained");
+  assert.equal(
+    endpoint.state.completions.length,
+    0,
+    "site identity is deterministic and requires no model"
+  );
+  assert.equal(
+    endpoint.state.writes.length,
+    3,
+    "same conversation record policy is retained"
+  );
 });
 
 test("model-backed website messages override desktop-only SPARKY wording", async () => {
   const endpoint = harness();
-  const response = await endpoint.send(request({ message: "Help me make an original character." }));
+  const response = await endpoint.send(
+    request({ message: "Help me make an original character." })
+  );
   assert.equal(response.status, 200);
   const system = endpoint.state.completions[0].systemPrompt;
   assert.match(system, /CURRENT PUBLIC WEBSITE CHAT/);
@@ -245,15 +261,24 @@ test("model-backed website messages override desktop-only SPARKY wording", async
 
 test("website starter buttons never present the desktop /img tool or a large PFP questionnaire", async () => {
   const endpoint = harness();
-  const toolMap = await endpoint.send(request({ message: "Map the tools, bots and automation needed." }));
+  const toolMap = await endpoint.send(
+    request({ message: "Map the tools, bots and automation needed." })
+  );
   assert.equal(toolMap.status, 200);
   assert.match(toolMap.body.reply, /website SPARKY chat/i);
   assert.match(toolMap.body.reply, /ai-user\.html/);
-  assert.doesNotMatch(toolMap.body.reply, /AnythingLLM \/img|Use AnythingLLM tools/);
-  const pfp = await endpoint.send(request({ message: "I have a Moonboy/PFP to build." }));
+  assert.doesNotMatch(
+    toolMap.body.reply,
+    /AnythingLLM \/img|Use AnythingLLM tools/
+  );
+  const pfp = await endpoint.send(
+    request({ message: "I have a Moonboy/PFP to build." })
+  );
   assert.match(pfp.body.reply, /ONE character/);
   assert.match(pfp.body.reply, /text, not image uploads/i);
-  const brand = await endpoint.send(request({ message: "I have a brand, product or art project." }));
+  const brand = await endpoint.send(
+    request({ message: "I have a brand, product or art project." })
+  );
   assert.match(brand.body.reply, /do NOT need a Moonboy/i);
   assert.equal(endpoint.state.completions.length, 0);
 });
@@ -262,23 +287,53 @@ test("desktop SPARKY starter retains local AnythingLLM identity when no website 
   const { getSparkyStarterReply } = require("../utils/sparky/starterReplies");
   const desktop = { slug: "sparky" };
   assert.equal(getSparkyStarterReply(desktop, "WHAT IS THIS WEBSITE"), null);
-  assert.equal(getSparkyStarterReply(desktop, "Am I inside AnythingLLM?"), null);
-  assert.match(getSparkyStarterReply(desktop, "Map the tools, bots and automation needed."), /AnythingLLM tools/);
-  assert.match(getSparkyStarterReply(desktop, "I have a Moonboy\/PFP to build."), /Character name/);
-  assert.match(getSparkyStarterReply(desktop, "WHAT IS THIS WEBSITE", { website: true }), /website service/i);
-  assert.match(getSparkyStarterReply(desktop, "Map the tools, bots and automation needed.", { website: true }), /website SPARKY chat/i);
+  assert.equal(
+    getSparkyStarterReply(desktop, "Am I inside AnythingLLM?"),
+    null
+  );
+  assert.match(
+    getSparkyStarterReply(
+      desktop,
+      "Map the tools, bots and automation needed."
+    ),
+    /AnythingLLM tools/
+  );
+  assert.match(
+    getSparkyStarterReply(desktop, "I have a Moonboy/PFP to build."),
+    /Character name/
+  );
+  assert.match(
+    getSparkyStarterReply(desktop, "WHAT IS THIS WEBSITE", { website: true }),
+    /website service/i
+  );
+  assert.match(
+    getSparkyStarterReply(
+      desktop,
+      "Map the tools, bots and automation needed.",
+      { website: true }
+    ),
+    /website SPARKY chat/i
+  );
 });
 
 test("website chat uses a concise web-only creative prompt, never the desktop AnythingLLM pack", async () => {
   const endpoint = harness();
-  const result = await endpoint.send(request({ message: "Build an original street-art character" }));
+  const result = await endpoint.send(
+    request({ message: "Build an original street-art character" })
+  );
   assert.equal(result.status, 200);
   const prompt = endpoint.state.completions[0].systemPrompt;
   assert.match(prompt, /hands-on creative director/);
   assert.match(prompt, /keep their existing names and IP/i);
   assert.match(prompt, /not a desktop AI application/i);
   assert.match(prompt, /ai-user\.html/);
-  assert.ok(prompt.length < 8_000, "web system prompt should not ship the long desktop-only packs");
+  assert.ok(
+    prompt.length < 8_000,
+    "web system prompt should not ship the long desktop-only packs"
+  );
   assert.doesNotMatch(prompt, /## Creator Empire Blueprint/);
-  assert.doesNotMatch(prompt, /You are SPARKY, the underground creator operating layer inside AnythingLLM/);
+  assert.doesNotMatch(
+    prompt,
+    /You are SPARKY, the underground creator operating layer inside AnythingLLM/
+  );
 });

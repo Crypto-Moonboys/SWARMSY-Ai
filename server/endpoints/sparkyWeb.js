@@ -13,7 +13,6 @@ const {
 const { getSparkyStarterReply } = require("../utils/sparky/starterReplies");
 const { SPARKY_WEB_SESSION_PREFIX } = require("../utils/sparky/webSession");
 
-
 const WEBSITE_CHAT_IDENTITY = [
   "IMPORTANT: CURRENT PUBLIC WEBSITE CHAT (overrides any desktop-specific identity lines above).",
   "This is the Telegram-gated SWARMSY/SPARKY WEBSITE text chat at https://cryptomoonboys.com/swarmsy.html, not a local AnythingLLM app opened by the visitor.",
@@ -23,7 +22,6 @@ const WEBSITE_CHAT_IDENTITY = [
   "This website chat receives text and source excerpts only: do not claim image-generation, PFP file upload, publishing, persistent private records, connected bots or automatic social posting capabilities here.",
   "For a question asking what this website or chat is, answer in plain language, provide the relevant public links, and never give a desktop AnythingLLM onboarding response.",
 ].join(" ");
-
 
 const WEBSITE_CREATIVE_CONTRACT = [
   "You are SPARKY, the Graffiti Kings' hands-on creative director for Crypto Moonboys website visitors.",
@@ -100,7 +98,9 @@ async function handleChat(request, response) {
     }
 
     const apiSessionId = `${SPARKY_WEB_SESSION_PREFIX}${session}`;
-    let reply = searchCanon ? null : getSparkyStarterReply(workspace, message, { website: true });
+    let reply = searchCanon
+      ? null
+      : getSparkyStarterReply(workspace, message, { website: true });
     if (!reply) {
       const { rawHistory, chatHistory } = await recentChatHistory({
         workspace,
