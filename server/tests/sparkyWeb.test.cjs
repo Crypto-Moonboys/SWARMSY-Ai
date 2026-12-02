@@ -217,3 +217,28 @@ test("uses the existing starter workflow and supplies only approved public canon
     /no verified excerpts/i
   );
 });
+
+
+test("public website identity does not masquerade as a visitor's local AnythingLLM app", async () => {
+  const endpoint = harness();
+  for (const message of ["WHAT IS THIS WEBSITE", "What is this site?", "Am I inside AnythingLLM?"]) {
+    const result = await endpoint.send(request({ message }));
+    assert.equal(result.status, 200);
+    assert.match(result.body.reply, /Crypto Moonboys/);
+    assert.match(result.body.reply, /not an AnythingLLM application on your computer/i);
+    assert.match(result.body.reply, /cryptomoonboys.com\/ai-user.html/);
+  }
+  assert.equal(endpoint.state.completions.length, 0, "site identity is deterministic and requires no model");
+  assert.equal(endpoint.state.writes.length, 3, "same conversation record policy is retained");
+});
+
+test("model-backed website messages override desktop-only SPARKY wording", async () => {
+  const endpoint = harness();
+  const response = await endpoint.send(request({ message: "Help me make an original character." }));
+  assert.equal(response.status, 200);
+  const system = endpoint.state.completions[0].systemPrompt;
+  assert.match(system, /CURRENT PUBLIC WEBSITE CHAT/);
+  assert.match(system, /not a local AnythingLLM app/);
+  assert.match(system, /ai-user\.html/);
+  assert.match(system, /no tools to publish/i);
+});

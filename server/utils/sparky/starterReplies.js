@@ -157,9 +157,26 @@ function normalizeStarterMessage(message = "") {
   return String(message).trim().replace(/\s+/g, " ");
 }
 
+
+// This answer is independent of the hosted model. The legacy desktop-specific
+// SPARKY system prompt must never introduce the public website as AnythingLLM.
+const WEBSITE_INTRO = [
+  "You are on the **Crypto Moonboys** website, using its optional **SWARMSY / SPARKY text chat**.",
+  "This is a website service, not an AnythingLLM application on your computer. You do not need to install AnythingLLM or a local model to create with SPARKY.",
+  "",
+  "For making actual images, uploading your Moonboy/PFP, designing original characters or building a creator campaign, open **SPARKY Creator Studio**: https://cryptomoonboys.com/ai-user.html. Choose ChatGPT, Grok, Gemini or another capable browser AI and upload the character directly in that AI chat.",
+  "",
+  "The public creative brief is https://cryptomoonboys.com/guides/sparky/creator-campaign.md and the Graffiti Kings direction is https://cryptomoonboys.com/graffiti-kings-creative-guide.html.",
+  "",
+  "This website chat can help with text drafts and public lore questions; it does not upload artwork or publish wiki pages and X/Telegram posts for you."
+].join("\n");
+
+const WEBSITE_IDENTITY_QUERY = /^(?:what (?:is|does) (?:this|the) (?:website|site|page)|what website is this|where am i|is this (?:website |site )?anythingllm|am i (?:in|inside|using) anythingllm)(?:[.!?]+)?$/i;
+
 function getSparkyStarterReply(workspace = null, message = "") {
   if (workspace?.slug !== SPARKY_WORKSPACE_SLUG) return null;
   const normalizedMessage = normalizeStarterMessage(message);
+  if (WEBSITE_IDENTITY_QUERY.test(normalizedMessage)) return WEBSITE_INTRO;
   const starterMessage = Object.keys(STARTER_REPLIES).find(
     (starter) => normalizeStarterMessage(starter) === normalizedMessage
   );
