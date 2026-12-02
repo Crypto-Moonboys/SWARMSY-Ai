@@ -153,6 +153,34 @@ The point is not another planner. The point is an underground street-level creat
 - Build the Auto Mode setup list`,
 };
 
+
+// Website chat is text-only. These answers override legacy desktop tool steps
+// when the corresponding website starter is selected. They do not change
+// anything stored in the original 22 desktop SPARKY core packs.
+const WEBSITE_STARTERS = Object.freeze({
+  "I have a Moonboy/PFP to build.": [
+    "Start with ONE character. This website chat accepts text, not image uploads.",
+    "",
+    "For actual artwork, open **SPARKY Creator Studio**: https://cryptomoonboys.com/ai-user.html. Choose an image-capable browser AI, paste the SPARKY starter and upload your owned GK Moonboy/Fly Girl or original PFP there. The AI can build names, linked lore, two distinct marks and artwork, using its own available image tools.",
+    "",
+    "If you want to work in this text chat instead, tell me ONE recognisable detail about your character and I will draft the first creative direction. No wallet verification is required to start a creator proposal; ownership, rights and official canon status must not be invented."
+  ].join("\n"),
+  "I have a brand, product or art project.": [
+    "Bring your existing brand, artist identity, product, music project or original mascot. You do NOT need a Moonboy, NFT or new logo.",
+    "",
+    "Use **SPARKY Creator Studio** for image-enabled work: https://cryptomoonboys.com/ai-user.html. Upload your own artwork to the selected AI chat and ask for a visual concept, a short shock message and a coherent first piece.",
+    "",
+    "In this website text chat, start by telling me WHAT you are making in one sentence. I will suggest one sharp message, one repeatable mark and one achievable first asset — no long form."
+  ].join("\n"),
+  "Map the tools, bots and automation needed.": [
+    "This website SPARKY chat is for text drafts and public lore questions. It does not have image-upload, /img, file-writing, social posting, account management or scheduled automation tools.",
+    "",
+    "For real images and creative files, open **SPARKY Creator Studio** at https://cryptomoonboys.com/ai-user.html and use ChatGPT, Grok, Gemini or another AI service with the capabilities available to you.",
+    "",
+    "Start manually: make an image or creative draft, save its source files, keep a portable Markdown handoff and publish only with your explicit approval. Automatic posting or monitoring requires separately connected and authorised tools. Never claim it is already set up."
+  ].join("\n")
+});
+
 function normalizeStarterMessage(message = "") {
   return String(message).trim().replace(/\s+/g, " ");
 }
@@ -180,7 +208,7 @@ function getSparkyStarterReply(workspace = null, message = "") {
   const starterMessage = Object.keys(STARTER_REPLIES).find(
     (starter) => normalizeStarterMessage(starter) === normalizedMessage
   );
-  return starterMessage ? STARTER_REPLIES[starterMessage] : null;
+  return starterMessage ? (WEBSITE_STARTERS[starterMessage] || STARTER_REPLIES[starterMessage]) : null;
 }
 
 module.exports = {

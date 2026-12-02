@@ -242,3 +242,18 @@ test("model-backed website messages override desktop-only SPARKY wording", async
   assert.match(system, /ai-user\.html/);
   assert.match(system, /no tools to publish/i);
 });
+
+test("website starter buttons never present the desktop /img tool or a large PFP questionnaire", async () => {
+  const endpoint = harness();
+  const toolMap = await endpoint.send(request({ message: "Map the tools, bots and automation needed." }));
+  assert.equal(toolMap.status, 200);
+  assert.match(toolMap.body.reply, /website SPARKY chat/i);
+  assert.match(toolMap.body.reply, /ai-user\.html/);
+  assert.doesNotMatch(toolMap.body.reply, /AnythingLLM \/img|Use AnythingLLM tools/);
+  const pfp = await endpoint.send(request({ message: "I have a Moonboy/PFP to build." }));
+  assert.match(pfp.body.reply, /ONE character/);
+  assert.match(pfp.body.reply, /text, not image uploads/i);
+  const brand = await endpoint.send(request({ message: "I have a brand, product or art project." }));
+  assert.match(brand.body.reply, /do NOT need a Moonboy/i);
+  assert.equal(endpoint.state.completions.length, 0);
+});
