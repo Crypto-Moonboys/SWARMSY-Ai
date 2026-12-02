@@ -153,17 +153,69 @@ The point is not another planner. The point is an underground street-level creat
 - Build the Auto Mode setup list`,
 };
 
+// Website chat is text-only. These answers override legacy desktop tool steps
+// when the corresponding website starter is selected. They do not change
+// anything stored in the original 22 desktop SPARKY core packs.
+const WEBSITE_STARTERS = Object.freeze({
+  "I have a Moonboy/PFP to build.": [
+    "Start with ONE character. This website chat accepts text, not image uploads.",
+    "",
+    "For actual artwork, open **SPARKY Creator Studio**: https://cryptomoonboys.com/ai-user.html. Choose an image-capable browser AI, paste the SPARKY starter and upload your owned GK Moonboy/Fly Girl or original PFP there. The AI can build names, linked lore, two distinct marks and artwork, using its own available image tools.",
+    "",
+    "If you want to work in this text chat instead, tell me ONE recognisable detail about your character and I will draft the first creative direction. No wallet verification is required to start a creator proposal; ownership, rights and official canon status must not be invented.",
+  ].join("\n"),
+  "I have a brand, product or art project.": [
+    "Bring your existing brand, artist identity, product, music project or original mascot. You do NOT need a Moonboy, NFT or new logo.",
+    "",
+    "Use **SPARKY Creator Studio** for image-enabled work: https://cryptomoonboys.com/ai-user.html. Upload your own artwork to the selected AI chat and ask for a visual concept, a short shock message and a coherent first piece.",
+    "",
+    "In this website text chat, start by telling me WHAT you are making in one sentence. I will suggest one sharp message, one repeatable mark and one achievable first asset — no long form.",
+  ].join("\n"),
+  "Map the tools, bots and automation needed.": [
+    "This website SPARKY chat is for text drafts and public lore questions. It does not have image-upload, /img, file-writing, social posting, account management or scheduled automation tools.",
+    "",
+    "For real images and creative files, open **SPARKY Creator Studio** at https://cryptomoonboys.com/ai-user.html and use ChatGPT, Grok, Gemini or another AI service with the capabilities available to you.",
+    "",
+    "Start manually: make an image or creative draft, save its source files, keep a portable Markdown handoff and publish only with your explicit approval. Automatic posting or monitoring requires separately connected and authorised tools. Never claim it is already set up.",
+  ].join("\n"),
+});
+
 function normalizeStarterMessage(message = "") {
   return String(message).trim().replace(/\s+/g, " ");
 }
 
-function getSparkyStarterReply(workspace = null, message = "") {
+// This answer is independent of the hosted model. The legacy desktop-specific
+// SPARKY system prompt must never introduce the public website as AnythingLLM.
+const WEBSITE_INTRO = [
+  "You are on the **Crypto Moonboys** website, using its optional **SWARMSY / SPARKY text chat**.",
+  "This is a website service, not an AnythingLLM application on your computer. You do not need to install AnythingLLM or a local model to create with SPARKY.",
+  "",
+  "For making actual images, uploading your Moonboy/PFP, designing original characters or building a creator campaign, open **SPARKY Creator Studio**: https://cryptomoonboys.com/ai-user.html. Choose ChatGPT, Grok, Gemini or another capable browser AI and upload the character directly in that AI chat.",
+  "",
+  "The public creative brief is https://cryptomoonboys.com/guides/sparky/creator-campaign.md and the Graffiti Kings direction is https://cryptomoonboys.com/graffiti-kings-creative-guide.html.",
+  "",
+  "This website chat can help with text drafts and public lore questions; it does not upload artwork or publish wiki pages and X/Telegram posts for you.",
+].join("\n");
+
+const WEBSITE_IDENTITY_QUERY =
+  /^(?:what (?:is|does) (?:this|the) (?:website|site|page)|what website is this|where am i|is this (?:website |site )?anythingllm|am i (?:in|inside|using) anythingllm)(?:[.!?]+)?$/i;
+
+function getSparkyStarterReply(
+  workspace = null,
+  message = "",
+  { website = false } = {}
+) {
   if (workspace?.slug !== SPARKY_WORKSPACE_SLUG) return null;
   const normalizedMessage = normalizeStarterMessage(message);
+  if (website && WEBSITE_IDENTITY_QUERY.test(normalizedMessage))
+    return WEBSITE_INTRO;
   const starterMessage = Object.keys(STARTER_REPLIES).find(
     (starter) => normalizeStarterMessage(starter) === normalizedMessage
   );
-  return starterMessage ? STARTER_REPLIES[starterMessage] : null;
+  return starterMessage
+    ? (website && WEBSITE_STARTERS[starterMessage]) ||
+        STARTER_REPLIES[starterMessage]
+    : null;
 }
 
 module.exports = {
