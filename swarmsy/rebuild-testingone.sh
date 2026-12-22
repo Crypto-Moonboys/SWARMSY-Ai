@@ -7,6 +7,7 @@ exec 9>/run/swarmsy-lumina-install.lock
 flock -n 9
 work=$(mktemp -d /root/swarmsy-lumina.XXXXXXXX)
 echo "Staging: $work"
+trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 fetch() {
   local repo=$1 commit=$2 file=$3 expected=$4 dest=$5
@@ -27,35 +28,52 @@ fi
 mkdir -p code/{js,scripts,swarmsy,testingone}
 fetch Crypto-Moonboys.github.io 65957d66b4430210d05c326edee7612c9ad464d2 js/waterfront-faction-identities.mjs 31e2aa6d5076aadab8cea0068bb20e45bd690674 code/js/waterfront-faction-identities.mjs
 while read -r name hash; do
-  fetch SWARMSY-Ai 8df3bc10bfd2eceb7fe873e58cc05f34cd38e5c5 "swarmsy/$name" "$hash" "code/swarmsy/$name"
+  fetch SWARMSY-Ai d36b88dc3b63647bc3df27ff8f6dc1ae9204106a "swarmsy/$name" "$hash" "code/swarmsy/$name"
   node --check "code/swarmsy/$name"
 done <<'MODULES'
-lumina.mjs 3bb79bf68921a343ad0115e82774137b9fe06aa9
+lumina.mjs b9ec7288bad2f72e7ff3b2d2a044bea67a7ba8ee
+reference.mjs 8f908aca0157c8d44a84b11eed527131fd7a71aa
 level-kit.mjs fe0c3dcb277ed29d266e66434d9e7b68f9d793cf
 pack-level.mjs a8216ed44a477d24c1e71a0684f16110c5df10b8
 MODULES
-while read -r name asset_hash; do
-  fetch HODL-BOT-WARS 2105a6e87b0588d3844f78879897588646281fb1 "testingone/$name" "$asset_hash" "code/testingone/$name"
-done <<'FILES'
-art.js 867a463b12b3907c53630e943880a0e9c0680e82
-engine.js 75d92f0069b65f4fd08112fe09f4a554fa3f044f
-evolution.js 303c98ab7db8ed3a31e318cb4e22741faf8a0b4d
-fleet.webp 7324caea16111c8d8cf56291fe80865cf2e63f78
-game.js 542afaec6fb999a67373ac8e039c1d27a32d63b0
-hound.webp d78731630c3891106d820984069a26c71be5f431
-impact.js 42683f1bd0a61150c8044862068c67a24b4babf2
-index.html 12a1beb9133b3c9d2f1774eea0ae633cf5c6a61c
-launcher.webp 6c304fc544574ed7611a418d2b594830a81a5d45
-mono.js ebde8b05eede3ae645433011d594670d1cc98182
-moonlight.webp 62c2a8eee520b064fe458b9b46fb03b2d7d62473
-pilot.webp 5d89a2c2366029422a1242cc2a269e2adbb96f86
-pixel.woff 2307717bea7ec84c32dd4b25b06d7ec9f6a27ad9
-skyline.webp 1633f43a2f9d9235e1c7cdc434c5162d7c09155b
-style.css 978e220f3f7aeb7c2de44ed888ddc81f76f1a4bc
-world.js 707ab29718e64355aedc7e961f3445ae4e7f995f
-wtf.js 4da2bc13b852a1a6d43f6a48d6591999997567d8
-FILES
-dir=/opt/swarmsy-lumina-8df3bc10
+# Pin main once. Fetch only the complete TESTINGONE subtree as data.
+python3 -IB - <<'PY'
+import json,re,subprocess,hashlib
+from pathlib import Path
+def api(endpoint,raw=False):
+    cmd=['sudo','-H','-u','god','gh','api','repos/Crypto-Moonboys/HODL-BOT-WARS/'+endpoint]
+    if raw: cmd+=['-H','Accept: application/vnd.github.raw+json']
+    data=subprocess.check_output(cmd,cwd='/',timeout=60)
+    return data if raw else json.loads(data)
+def oid(value):
+    if not re.fullmatch('[0-9a-f]{40}',value): raise ValueError('Bad revision')
+    return value
+source=oid(api('branches/main')['commit']['sha'])
+tree=api('git/trees/'+source)
+if tree['truncated']: raise ValueError('Incomplete root')
+folder,=[oid(f['sha']) for f in tree['tree'] if f['path']=='testingone' and f['type']=='tree']
+game=api('git/trees/'+folder+'?recursive=1')
+if game['truncated']: raise ValueError('Incomplete game')
+files={}
+for f in game['tree']:
+    if f['type']=='tree': continue
+    name=f['path']
+    if (f['type']!='blob' or f['mode'] not in ('100644','100755') or
+        not all(re.fullmatch('[a-zA-Z0-9_][a-zA-Z0-9_.-]*',part) for part in name.split('/'))):
+        raise ValueError('Unsupported game entry')
+    sha=oid(f['sha'])
+    b=api('git/blobs/'+sha,True)
+    if hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()!=sha:
+        raise ValueError('Git blob mismatch: '+name)
+    dest=Path('code/testingone')/name
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    dest.write_bytes(b)
+    files[name]=sha
+Path('code/level-one.json').write_text(json.dumps(dict(source=source,files=files),sort_keys=True))
+print('Verified Level 1',source,len(files),'files')
+PY
+revision=$(python3 -IB -c 'import json;print(json.load(open("code/level-one.json"))["source"])')
+dir="/opt/swarmsy-lumina-v3-$revision"
 if [[ ! -e $dir ]]; then
   tmp=$(mktemp -d /opt/.lumina.XXXXXXXX)
   cp -r code/. "$tmp/"
@@ -74,4 +92,4 @@ systemd-run --unit=swarmsy-lumina-draft --uid=mooncity --collect --wait --pipe -
   -p IPAddressDeny=any -p IPAddressAllow=localhost -p MemoryMax=256M -p CPUQuota=25% -p RuntimeMaxSec=460 \
   /usr/bin/env -i HOME="$home" PATH=/usr/bin:/bin BLOCK_TOPIA_OLLAMA_MODEL=qwen3:4b-instruct /usr/bin/node "$dir/swarmsy/lumina.mjs"
 systemctl is-active moonboys-waterfront-brain.service doctor-website.service brain-support.timer moonboys-main-watch.timer hbw-courier.timer
-echo "LUMINA V2 COMPLETE"
+echo "LUMINA V3 COMPLETE"
