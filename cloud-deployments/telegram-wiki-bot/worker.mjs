@@ -1,3 +1,4 @@
+import { approvedLore } from './lore-calendar.mjs';
 import { checkMedia, renderPortrait, sendBrandedMessage } from './branded-message.mjs';
 
 const BOT_USERNAME = 'fcukdabot';
@@ -5,11 +6,11 @@ const COMMUNITY_USERNAME = 'gkniftyheads';
 const WIKI_ORIGIN = 'https://cryptomoonboys.com';
 const WIKI_SEARCH = 'https://api.cryptomoonboys.com/swarmsy/wiki-search';
 const ASK = new RegExp(`^/ask(?:@${BOT_USERNAME})?(?=\\s|$)`, 'i');
-const HELP = 'SPARKY here. Hit me with /ask@FCUKDABOT and a question about the Moonboys, or reply straight to me.';
-const COMMUNITY_INTRO = 'You’re in GKniftyHEADS. This is my patch. I’m SPARKY, the community fixer.\n\nBring a Moonboy, bring your own character, or bring half an idea. I’ll help you find your crew, get into the Arcade or turn that idea into something worth showing the room.\n\nFirst move: drop one thing you’re making, even if it’s rough. I’ll help you figure out what to do with it.';
+const HELP = 'Search published Moonboys Wiki pages with /ask@FCUKDABOT and a topic.';
+const COMMUNITY_INTRO = 'GKniftyHEADS is the Crypto Moonboys community. ' + HELP;
 const COMMUNITY_QUESTION = /^(?:(?:what|where) is this (?:place|group|chat|community)|what is (?:this|gkniftyheads)|what (?:can|do) (?:i|we) do here|why (?:am i|are we) here|why (?:should i|would i) (?:join|stick around|stay)(?: here)?)(?: and why)?$/i;
 const WELCOME_CRON = '0 19 * * *';
-const WELCOME = 'Welcome to the GKniftyHEADS Telegram channel powering the MIGHTY CRYPTO MOONBOYS MULTIVERSE!\n\nAsk me anything Moonboy related and let’s get you building…\n\nUse /ask@FCUKDABOT followed by your question, or reply right here.';
+const WELCOME = 'Welcome to GKniftyHEADS, home of the Crypto Moonboys multiverse!\n\n' + HELP;
 const encoder = new TextEncoder();
 
 async function authenticated(actual, expected) {
@@ -126,7 +127,9 @@ async function dailyWelcome(env, scheduledTime) {
   if (!isCommunity(group, env)) throw new Error('Daily welcome community mismatch');
   const date = new Date(scheduledTime).toISOString().slice(0, 10);
   const portrait = await renderPortrait(env, `sparky:welcome:${group.id}:${date}`);
-  await sendBrandedMessage(env, { chat_id: group.id }, { text: WELCOME }, portrait);
+  const lore = approvedLore(env.TELEGRAM_APPROVED_LORE, date);
+  const text = lore ? 'Waterfront dispatch · ' + date + '\n\n' + lore + '\n\n' + HELP : WELCOME;
+  await sendBrandedMessage(env, { chat_id: group.id }, { text }, portrait);
 }
 
 async function setup(env, register) {
