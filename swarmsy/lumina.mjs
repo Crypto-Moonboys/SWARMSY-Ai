@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {LEADERS} from '../js/waterfront-faction-identities.mjs';
 
-const source = '2105a6e87b0588d3844f78879897588646281fb1';
+import {reference} from './reference.mjs';
 const templates = fileURLToPath(new URL('../testingone/', import.meta.url));
 const active = new Set(['graffpunks']);
 export const roster = Object.entries(LEADERS).map(([id, leader]) =>
@@ -42,14 +42,18 @@ export function compile(number, reply) {
     need:38+power,period:65+rhythm,width:82+spacing,burst:3+power%2};
 }
 
-async function materialize(dir, number, name, offset, design) {
+async function materialize(dir, number, name, offset, design, base) {
+  const {source,files}=base;
   const {patterns}=design;
   const paint=number===2;
   const hint=paint?"Blast all 3 signs for five-way spray":"Follow the train on foot to charge chain lightning";
   const target = path.join(dir,'level-'+number);
   const tmp = await fs.mkdtemp(path.join(dir,'.draft-'));
   try {
-    await fs.cp(templates,tmp,{recursive:true});
+    for(const file of Object.keys(files)){
+      if(/^[\w-]+\.(js|webp|woff)$/.test(file)||['index.html','style.css'].includes(file))
+        await fs.copyFile(path.join(templates,file),path.join(tmp,file));
+    }
     async function edit(file, replacements) {
       const p = path.join(tmp,file);
       let code = await fs.readFile(p,'utf8');
@@ -99,7 +103,9 @@ export async function dispatch(id, lumina) {
   const member = roster.find(entry => entry.id === id);
   if (!member || !active.has(id) || roster.length !== 9 || member.leader.character !== 'Eddie Stax')
     throw Error('Builder inactive');
-  return lumina.runLocalDraft(id,'testingone-v2-'+source,async ({dir,model,checkpoint})=>{
+  const base=await reference();
+  const {source}=base;
+  return lumina.runLocalDraft(id,'testingone-v3-'+source,async ({dir,model,checkpoint})=>{
     let previous = [];
     for (const [i,[name,theme,offset]] of briefs.entries()) {
       const number = i+2;
@@ -108,8 +114,8 @@ export async function dispatch(id, lumina) {
         for(let attempt=1;attempt<=2;attempt++){
           try {
             const reply=await model(member.leader.character,
-              'Design an original mirrored eight-row pixel emblem using 5-bit row masks. Vary the rows. Pick power, rhythm and spacing (0-31) and a clear or repair bonus. No prose.',
-              {leader:member.leader,name,theme,weapon:i?'chain lightning':'fan spray',
+              'Use the Level 1 effect code as visual reference for the timing and emblem. Design an original mirrored eight-row pixel emblem using 5-bit row masks. Vary the rows. Pick power, rhythm and spacing (0-31) and a clear or repair bonus. No prose.',
+              {levelOne:base.examples(number),leader:member.leader,name,theme,weapon:i?'chain lightning':'fan spray',
                objective:i?'track a moving electric train':'paint three murals',previous,attempt},
               format,{threads:2,contextTokens:2048,numPredict:160,timeoutMs:90000});
             const plan=compile(number,reply);
@@ -126,14 +132,14 @@ export async function dispatch(id, lumina) {
       const seq=design.patterns;
       const existing = await fs.readFile(path.join(dir,'level-'+number,'level.json'),'utf8')
         .catch(e=>{if(e.code!=='ENOENT') throw e;});
-      if (!existing) await materialize(dir,number,name,offset,design);
+      if (!existing) await materialize(dir,number,name,offset,design,base);
       else if (JSON.parse(existing).source!==source || JSON.stringify(JSON.parse(existing).design)!==JSON.stringify(design))
         throw Error('Draft differs from saved choices');
       await pack(dir,number);
       previous = seq;
       console.log('Draft ready:', name,JSON.stringify(spec));
     }
-    return {source, leader:member.leader.character, levels:[2,3]};
+    return {source, referenceFiles:Object.keys(base.files).length, leader:member.leader.character, levels:[2,3]};
   });
 }
 

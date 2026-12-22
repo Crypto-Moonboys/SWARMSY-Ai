@@ -27,7 +27,9 @@ test('Eddie alone, isolated Lumina run, retry and resume',async t=>{
  process.env.HOME=home;
  const lumina=(await import('../scripts/block-topia-build-queue.cjs')).default;
  let calls=0;
- const runtime={runLocalDraft:(id,project,skill)=>lumina.runLocalDraft(id,project,ctx=>skill({...ctx,model:role=>{
+ const runtime={runLocalDraft:(id,project,skill)=>lumina.runLocalDraft(id,project,ctx=>skill({...ctx,model:(role,_,ctx)=>{
+   assert.ok(ctx.levelOne.picks.length);
+   assert.match(ctx.levelOne.picks[0].code,/^function/);
    assert.equal(role,'Eddie Stax');
    calls++;
    if(calls===1)return samples[0];
@@ -38,6 +40,7 @@ test('Eddie alone, isolated Lumina run, retry and resume',async t=>{
  const {dir}=await dispatch('graffpunks',runtime);
  for(const n of [2,3]){
   const level=path.join(dir,'level-'+n);
+  await assert.rejects(fs.access(path.join(level,"server.mjs")),{code:"ENOENT"});
   for(const file of ['game.js','engine.js','level-kit.js','wtf.js'])assert.equal(spawnSync(process.execPath,['--check',path.join(level,file)]).status,0);
   assert.doesNotMatch(await fs.readFile(path.join(level,'game.js'),'utf8'),/fetch\(|wtf = false/);
   const engine=await import(path.join(level,'engine.js'));
@@ -74,4 +77,17 @@ test('Eddie alone, isolated Lumina run, retry and resume',async t=>{
  }
  assert.equal((await dispatch('graffpunks',runtime)).cached,true);
  assert.equal(calls,4);
+});
+
+test('the full snapshot is checked, including non-playable sources',async t=>{
+  const {reference}=await import('./reference.mjs');
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'level-one-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const game=path.join(dir,'testingone');
+  await fs.mkdir(game);
+  await fs.writeFile(path.join(game,'server.mjs'),'changed');
+  await fs.writeFile(path.join(dir,'level-one.json'),JSON.stringify({
+    source:'a'.repeat(40),files:{'server.mjs':'0'.repeat(40)}
+  }));
+  await assert.rejects(reference(game),/source changed: server.mjs/);
 });
