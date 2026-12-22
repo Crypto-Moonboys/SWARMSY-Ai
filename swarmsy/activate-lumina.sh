@@ -17,12 +17,13 @@ home=$(getent passwd mooncity | cut -d: -f6)
 [[ $home == /home/mooncity ]]
 runner="$home/.local/share/block-topia-art/build-queue.cjs"
 state="$home/.local/state/block-topia-build"
+legacy=8a8d98486d2576bd751e080c6b366ab1038c1c2a # dba9a7b, before pause-by-default
 before=21de0a4d64b43e7d35b4bd6b7c475ee3aa3e5740
 after=dd8fec2810e1cc71ab1db1d10e5394774a44d7c6
 as_city() (cd /; runuser -u mooncity -- "$@")
-hash=$(as_city git hash-object --no-filters "$runner")
-if [[ $hash != "$before" && $hash != "$after" ]]; then
-  echo "Lumina version differs: $hash. Stopped without replacement."
+installed=$(as_city git hash-object --no-filters "$runner")
+if [[ $installed != "$legacy" && $installed != "$before" && $installed != "$after" ]]; then
+  echo "Lumina version differs: $installed. Stopped without replacement."
   exit 1
 fi
 if systemctl is-active --quiet swarmsy-eddie.service || test -e /var/lib/swarmsy-eddie; then
@@ -34,8 +35,8 @@ mkdir -p code/{js,scripts,swarmsy,testingone}
 fetch Crypto-Moonboys.github.io 9633a6700b86a0b16d40900c8b9495602e18698d scripts/block-topia-build-queue.cjs "$after" queue.cjs
 fetch Crypto-Moonboys.github.io 65957d66b4430210d05c326edee7612c9ad464d2 js/waterfront-faction-identities.mjs 31e2aa6d5076aadab8cea0068bb20e45bd690674 code/js/waterfront-faction-identities.mjs
 fetch SWARMSY-Ai bb47cdc65c5365a240ff7c934d8fd8fcc6b51c2d swarmsy/lumina.mjs 5ed63df7fa1ed1fb62887c51afa0e9c2a19c77d9 code/swarmsy/lumina.mjs
-while read -r name hash; do
-  fetch HODL-BOT-WARS d0f3e3ed01d58cf4a79d24549f8497500c6517a6 "testingone/$name" "$hash" "code/testingone/$name"
+while read -r name asset_hash; do
+  fetch HODL-BOT-WARS d0f3e3ed01d58cf4a79d24549f8497500c6517a6 "testingone/$name" "$asset_hash" "code/testingone/$name"
 done <<'FILES'
 art.js ae2e920af6cd3b667473848395e7560e9612a1bf
 engine.js 75d92f0069b65f4fd08112fe09f4a554fa3f044f
@@ -99,17 +100,18 @@ fi
 echo "SPARKY public chat returns 410"
 # Upgrade the installed runner in place as its owner. Do not start its normal timer.
 cd /
-if [[ $hash == "$before" ]]; then
+if [[ $installed != "$after" ]]; then
   as_city cat "$runner" > "$work/original-queue.cjs"
-  test "$(git hash-object "$work/original-queue.cjs")" = "$before"
+  test "$(git hash-object "$work/original-queue.cjs")" = "$installed"
   as_city flock -n "$state/queue.lock" bash -ceu '
     test "$(git hash-object --no-filters "$1")" = "$2"
     t=$(mktemp "$1.XXXXXXXX")
     cat > "$t"
     test "$(git hash-object --no-filters "$t")" = "$3"
     mv -T "$t" "$1"
-  ' _ "$runner" "$before" "$after" < "$work/queue.cjs"
+  ' _ "$runner" "$installed" "$after" < "$work/queue.cjs"
 fi
+test "$(as_city git hash-object --no-filters "$runner")" = "$after"
 echo "Lumina installed. Running Eddie once via the existing queue."
 systemd-run --unit=swarmsy-lumina-draft --uid=mooncity --collect --wait --pipe --quiet \
   -p ProtectSystem=strict -p ProtectHome=read-only -p "ReadWritePaths=$state" \
