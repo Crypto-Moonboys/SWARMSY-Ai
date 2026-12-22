@@ -43,6 +43,16 @@ test('Eddie alone, isolated Lumina run, retry and resume',async t=>{
   await assert.rejects(fs.access(path.join(level,"server.mjs")),{code:"ENOENT"});
   for(const file of ['game.js','engine.js','level-kit.js','wtf.js'])assert.equal(spawnSync(process.execPath,['--check',path.join(level,file)]).status,0);
   assert.doesNotMatch(await fs.readFile(path.join(level,'game.js'),'utf8'),/fetch\(|wtf = false/);
+  const html=await fs.readFile(path.join(dir,'TESTINGONE-Level-'+n+'.html'),'utf8');
+  const {imports}=JSON.parse(html.match(/<script type="importmap">(.+?)<\/script>/)[1]);
+  const unpack=file=>Buffer.from(imports['draft/'+file].split(',')[1],'base64').toString();
+  const client=unpack('game.js');
+  assert.doesNotMatch(client,/fetch\(|wtf = el\.id/);
+  if(client.includes("draft/range.js")){
+    assert.match(client,/doubleTap/);
+    assert.match(unpack('range.js'),/function paintRange/);
+    assert.match(unpack('wtf.js'),/function traceLaser/);
+  }
   const engine=await import(path.join(level,'engine.js'));
   const k=await import(path.join(level,'level-kit.js'));
   const {press}=await import(path.join(level,'wtf.js'));

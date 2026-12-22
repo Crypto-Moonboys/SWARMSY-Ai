@@ -28,10 +28,10 @@ fi
 mkdir -p code/{js,scripts,swarmsy,testingone}
 fetch Crypto-Moonboys.github.io 65957d66b4430210d05c326edee7612c9ad464d2 js/waterfront-faction-identities.mjs 31e2aa6d5076aadab8cea0068bb20e45bd690674 code/js/waterfront-faction-identities.mjs
 while read -r name hash; do
-  fetch SWARMSY-Ai d36b88dc3b63647bc3df27ff8f6dc1ae9204106a "swarmsy/$name" "$hash" "code/swarmsy/$name"
+  fetch SWARMSY-Ai c4ee083cdf4b2c6a10e7be4c2455ebe4072cda49 "swarmsy/$name" "$hash" "code/swarmsy/$name"
   node --check "code/swarmsy/$name"
 done <<'MODULES'
-lumina.mjs b9ec7288bad2f72e7ff3b2d2a044bea67a7ba8ee
+lumina.mjs 85e1f454deedc9d9652dd1b798e8dd552ccc51b6
 reference.mjs 8f908aca0157c8d44a84b11eed527131fd7a71aa
 level-kit.mjs fe0c3dcb277ed29d266e66434d9e7b68f9d793cf
 pack-level.mjs a8216ed44a477d24c1e71a0684f16110c5df10b8
@@ -73,7 +73,7 @@ Path('code/level-one.json').write_text(json.dumps(dict(source=source,files=files
 print('Verified Level 1',source,len(files),'files')
 PY
 revision=$(python3 -IB -c 'import json;print(json.load(open("code/level-one.json"))["source"])')
-dir="/opt/swarmsy-lumina-v3-$revision"
+dir="/opt/swarmsy-lumina-85e1f454-$revision"
 if [[ ! -e $dir ]]; then
   tmp=$(mktemp -d /opt/.lumina.XXXXXXXX)
   cp -r code/. "$tmp/"
@@ -92,4 +92,19 @@ systemd-run --unit=swarmsy-lumina-draft --uid=mooncity --collect --wait --pipe -
   -p IPAddressDeny=any -p IPAddressAllow=localhost -p MemoryMax=256M -p CPUQuota=25% -p RuntimeMaxSec=460 \
   /usr/bin/env -i HOME="$home" PATH=/usr/bin:/bin BLOCK_TOPIA_OLLAMA_MODEL=qwen3:4b-instruct /usr/bin/node "$dir/swarmsy/lumina.mjs"
 systemctl is-active moonboys-waterfront-brain.service doctor-website.service brain-support.timer moonboys-main-watch.timer hbw-courier.timer
-echo "LUMINA V3 COMPLETE"
+as_city python3 -IB - "$state" "$revision" <<'PY'
+import sys,json,hashlib
+from pathlib import Path
+project='testingone-v3-'+sys.argv[2]
+d=Path(sys.argv[1])/'drafts'/'graffpunks'/project
+r=json.loads((d/'done.json').read_text())['receipt']
+if r['leader']!='Eddie Stax' or r['levels']!=[2,3] or r['source']!=sys.argv[2]:
+    raise ValueError('Unexpected Eddie receipt')
+for n in (2,3):
+    level=json.loads((d/f'level-{n}'/'level.json').read_text())
+    data=(d/f'TESTINGONE-Level-{n}.html').read_bytes()
+    if level['source']!=sys.argv[2] or level['bits']!=1 or level['ranked'] or b'import "draft/game.js"' not in data:
+        raise ValueError('Incomplete offline draft')
+    print(level['name'],hashlib.sha256(data).hexdigest(),(d/f'design-{n}.json').read_text().strip())
+print('LUMINA V3 COMPLETE',d)
+PY

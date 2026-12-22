@@ -80,14 +80,14 @@ async function materialize(dir, number, name, offset, design, base) {
       ['const pattern = f % 5;',
       'const signature = '+JSON.stringify(patterns)+'[n - 1];\n  const pattern = f === 0 ? 0 : f % 3 === 0 ? (signature + '+offset+') % 5 : signature;']]);
     await edit('game.js', [
-      ['import { chapter }',"import {objective} from './level-kit.js';\nimport { chapter }"],
+      ['import { chapter',"import {objective} from './level-kit.js';\nimport { chapter"],
       ["'Offline · Hold to fire'",JSON.stringify(hint)],
       ["hot ? 'Overdrive' : 'Power ' + (game.down % 15) + '/15'",'objective(game)'],
       ["if (e.kind === 'launch') {", "if(e.kind==='special'){toast('"+(paint?'Paint storm':'Tesla surge')+" +200',65);tone(210,1250,0.36);} if(e.kind==='tag')tone(620,980,0.09); if (e.kind === 'launch') {"],
       [/<p><strong>Classic run<\/strong>.*?<\/p>/,'<p><strong>'+name+'</strong> '+hint+'. '+(paint?'Every '+design.burst+' shots your gun splits.':'Chain shots arc to nearby ships. Stay under the locomotive to fill the coil.')+' Six seconds of super fire also '+(design.reward==='clear'?'clear incoming shots.':'restore one shield if damaged.')+'</p>'],
       [/async function api\(path, data\) \{[\s\S]*?\n\}/, "async function api() { throw Error('Unranked draft'); }"],
-      [/'testingone-' \+ key/g,"'eddie-v2-"+number+"-' + key"],
-      ['wtf = false;', 'wtf = true;'], [/Play WTF mode/g,'Play '+name],
+      [/'testingone-' \+ key/g,"'eddie-v3-"+number+"-' + key"],
+      [/wtf = (?:false|el\.id === 'start');/, 'wtf = true;'], [/Play WTF mode/g,'Play '+name],
     ]);
     await edit('index.html', [
       ['TESTINGONE · Block Topia','TESTINGONE · '+name],
