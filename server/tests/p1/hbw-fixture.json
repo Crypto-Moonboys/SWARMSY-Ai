@@ -1,0 +1,74 @@
+{
+  "plan": [
+    [
+      "meme-swarm-3008",
+      "f84b1d98d239fa0d23d0506ae738ac79385b4ceea885ca5cb9abbbdc43f65840"
+    ],
+    [
+      "chain-maze",
+      "993f91eb5a00d7e35faafe15f9a2f767004f6c5067f4a51381f6e907895d077e"
+    ],
+    [
+      "forkfield",
+      "01465d426fc2d6b8c2f9b49051dfcff5a1449ca207314a67feda884c9f413869"
+    ],
+    [
+      "bullrun-brick-smash",
+      "b7c14491a99f4c61708b0078044f1dcd3deaf635bfb9f4e546a9c759ca9417ee"
+    ],
+    [
+      "snake",
+      "9754df17248cf9b4f396cbfe6b8f509b098daf9b5e5ffbc4714739b7ba7f686a"
+    ],
+    [
+      "block-topia-dropzone",
+      "2af05d11e9784a7a057f6b3e50f8e06da4cdc986f95c9c682321a43ab4e308b4"
+    ],
+    [
+      "blocktopia",
+      "3baca24fe771475c2c178825aefab280e4be2705848610af5d554bf16adad1a0"
+    ],
+    [
+      "kaiju",
+      "a8535925ae49e07926e7d9d21b697207354b7ee9222dd42c89dc0ca7fa0f2699"
+    ],
+    [
+      "dead-run",
+      "b26628f59fbcd39bf4bd6e20ddf679bbf156dff4eccbd14d28bfcd9236741931"
+    ],
+    [
+      "nbg-london",
+      "6fd1d1f04786a79378b9faa23ba19597023f44315d339f5caa5c3421684e34b9"
+    ],
+    [
+      "block-topia-rpg",
+      "ffb8320d5b79152e268fc3803edf6bbbc34007e7f4c112ad57ea68e53f55b05d"
+    ]
+  ],
+  "assignment": {
+    "version": 1,
+    "kind": "assignment",
+    "owner_id": "brain-lumina",
+    "job_id": "f3e5d9072a50bc548d3972ef6117e4f0d0d610cd9372b80a3348b3cf43633599",
+    "input_sha256": "f3e5d9072a50bc548d3972ef6117e4f0d0d610cd9372b80a3348b3cf43633599",
+    "assignment_id": "00000000-0000-4000-8000-000000000001",
+    "lease_generation": 1,
+    "sequence": 1,
+    "skill_id": "fixture-skill",
+    "model": "fixture",
+    "issued_at": 100000,
+    "expires_at": 130000,
+    "stop_revision": 0,
+    "input": {
+      "brief": {
+        "game_id": "meme-swarm-3008",
+        "role": "GK-BUILDER-01",
+        "sprite_recipe": {
+          "game": "meme-swarm-3008"
+        }
+      },
+      "model": "fixture",
+      "skill_id": "fixture-skill"
+    }
+  }
+}
