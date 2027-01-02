@@ -1,0 +1,161 @@
+{
+  "revision": "MB11-R2",
+  "pilot": "block-topia-dropzone",
+  "packages": [
+    {
+      "role": "SWARMSY",
+      "id": "director",
+      "scope": "Receive GK's exact audited brief, return OK or NO and concrete work breakdown; resolve blockers with GK/Codex; verify 11 distinct runtime identities, current capacity, Sprite Factory and practice rewards. Rehearse Dropzone first; no development admission until GK later approves exact brief. No independent scope change, paid fallback, GitHub Actions, releases, real issuance or transactions.",
+      "tests": [
+        "authenticated brief receipt and readback",
+        "NO with reasons and revised brief",
+        "GO stays disabled before separate GK approval",
+        "STOP and stale revision rejection",
+        "current capacity and role-specific receipts"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-01",
+      "id": "meme-swarm-3008",
+      "scope": "Preserve Bitcoin Cannon, wave/boss, power-up and effect systems. Audit wave progression, input and mobile frame performance; produce one polished wave/boss milestone. Verify original GK enemy and cannon sprite needs. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-02",
+      "id": "chain-maze",
+      "scope": "Preserve maze terrain, bot sprites, signals and surge/chain loop. Verify reachable paths, movement, respawns and difficulty; polish one maze progression milestone and its animated enemies. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-03",
+      "id": "forkfield",
+      "scope": "Preserve ship/rocks, split hazards, boss and art effects. Test collision, fragmentation and wave difficulty; deliver one coherent combat wave milestone with original asset needs. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-04",
+      "id": "bullrun-brick-smash",
+      "scope": "Preserve paddle/brick, combo, hazards, extra balls and boss systems. Test collision, scoring, bonus drops and touch controls; polish one complete level pattern. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-05",
+      "id": "snake",
+      "scope": "Review existing #2769 rapid-turn fix; verify input including reversed controls, collision, streaks and bonus progression. Preserve existing director/boss and art. Avoid duplicating the draft. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-06",
+      "id": "block-topia-dropzone",
+      "scope": "Review existing #2771 held-input fix; test blur, pause, reset, clear chains, preview and touch controls. Preserve original puzzle mechanics. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-07",
+      "id": "blocktopia",
+      "scope": "Preserve Quest Maze's original dungeon, daily progression, turn-based battles and effects. Verify actual visible controls, pathing and daily reset; polish one dungeon room/encounter. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-08",
+      "id": "kaiju",
+      "scope": "Review existing #2770 retry fix; ensure same selected card/round, reject duplicate or altered submissions, preserve GK Kaiju art. Verify complete round/match on desktop and mobile. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-09",
+      "id": "dead-run",
+      "scope": "Review existing #2773 synthetic GPS regression. Test demo vs authenticated startup, permissions, timeouts, survival loop and server settlement with synthetic location only; no real player location for QA. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-10",
+      "id": "nbg-london",
+      "scope": "Preserve NBG London graffiti runner and fixed-seed replay/ranked path. Audit original level, obstacles, animation, tagging and score determinism; polish one reproducible segment without altering existing accepted replay rules. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    },
+    {
+      "role": "GK-BUILDER-11",
+      "id": "block-topia-rpg",
+      "scope": "Preserve gated multiplayer world and existing authoritative state; audit movement, reconnect, map/town/land and NPC asset compatibility with practice inventory; deliver one bounded town/land milestone. No resurrecting deleted Waterfront; preserve existing access gate. Preserve existing original GK assets, source identity and production state. No game development until separate GK approval.",
+      "tests": [
+        "desktop",
+        "mobile portrait",
+        "mobile landscape",
+        "practice rewards and compatible power-ups",
+        "Sprite Factory receipt and immutable PNG/WebP",
+        "affected regressions"
+      ]
+    }
+  ]
+}

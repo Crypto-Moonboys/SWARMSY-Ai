@@ -36,3 +36,18 @@ The separate HBW compatibility suite uses `loopback.cjs` to constrain the test g
 The engineering scope starts closed. GK can approve an ordered 11-game plan with one signed GO command bound to its digest, revision and expiration. The scheduler accepts one local job at a time. STOP revokes outstanding claims and blocks queued work. The owner must enforce the signed command binding, and a fresh authenticated Worker decision must match the plan, expiration and revision before each operation. The reader is independent of the existing Swarm and Doctor controls.
 
 This is isolated library code. A production owner, signed handoff, pinned credentials and live revocation enforcement are still required. The in-memory and disposable SQLite fixtures use synthetic identities only. No production configuration is included.
+
+## GK brief readback rehearsal (MB11-R2)
+
+The director and eleven builder scopes are recorded in
+`server/tests/p1/moonboys-brief-r2.json`. Dropzone is the first pilot.
+`moonboys-readback.js` validates an exact versioned 12-package response,
+including individual OK/NO decisions, required tests and blockers. This is
+an offline contract only: it neither authenticates SWARMSY nor permits GO.
+All responses explicitly retain disabled dispatch and transaction flags.
+The fixture exercises the existing control layer with a disposable synthetic
+owner and Dropzone lease, and verifies STOP denies completion. This is not
+a production signer, Telegram endpoint, durable readback record, or builder
+runtime. A live owner must independently authenticate SWARMSY and bind the
+exact acknowledged brief to the established native approval path before GO
+can be offered. Never treat synthetic OK as actual readiness.
