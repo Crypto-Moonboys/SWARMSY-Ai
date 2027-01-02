@@ -79,3 +79,23 @@ test("coordinator refreshes the owner decision and blocks leases on remote STOP"
   await assert.rejects(api.claim("node"));
   assert.equal(count,17);
 });
+
+test("STOP during the first GO records the newer revision without admitting the old plan",async t=>{
+  const {fixture} = require("./owner.cjs");
+  const {createMoonboysCoordinator} = require("../../utils/sparky/dispatch/moonboys-control");
+  const f=fixture();
+  t.after(f.close);
+  let state=ok;
+  const api=createMoonboysCoordinator({dispatch:f.api,token:credential,clock:()=>100000,
+    request:async()=>Response.json(state),authorize:async decision=>{
+      if (!decision.stopped) state={plan:null,revision:2,expires:0};
+      return "gk";
+    }});
+  await assert.rejects(api.claim("node"));
+  assert.deepEqual(f.read("control:moonboys.build"),{rev:2,stopped:true,id:"stop:2"});
+  await assert.rejects(api.claim("node"));
+  assert.throws(()=>f.api.control("gk","moonboys.build",1,false,"go:"+plan));
+  assert.throws(()=>f.api.control("gk","moonboys.build",4,false,"go:"+credential));
+  assert.throws(()=>f.api.control("gk","brain.evidence",2,true,"stop:other"));
+  assert.equal(f.api.control("gk","moonboys.build",3,false,"go:"+credential).rev,3);
+});

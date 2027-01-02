@@ -385,7 +385,9 @@ function createDispatch(owner) {
         )
           return prior;
         requireThat(
-          revision === prior.rev + 1 && positive(revision) && !tx.seen(command),
+          positive(revision) && !tx.seen(command) &&
+            (revision === prior.rev + 1 ||
+              (scope === "moonboys.build" && stopped && revision > prior.rev)),
           "stale-control",
         );
         const next = { rev: revision, stopped, id: command };

@@ -57,7 +57,7 @@ function createMoonboysCoordinator({dispatch,token,authorize,request=fetch,clock
     }
     const latest = await readMoonboysControl(token,request);
     const checked = clock();
-    if (latest.plan === null && latest.revision === state.revision + 1) {
+    if (latest.plan === null && latest.revision > state.revision) {
       const stop = Object.freeze({scope,revision:latest.revision,stopped:true,id:"stop:"+latest.revision});
       const stopProof = await authorize(stop);
       dispatch.control(stopProof,scope,stop.revision,true,stop.id);
