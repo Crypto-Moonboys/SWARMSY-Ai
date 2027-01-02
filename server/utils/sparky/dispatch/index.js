@@ -246,6 +246,9 @@ function createDispatch(owner) {
           job.token = randomUUID();
           job.fence = tx.nextFence(job.resource);
           job.until = tx.now + lanes[lane].lease;
+          if (lane === "engineering") {
+            job.until = Math.min(job.until, job.deadline, g.expires, g.validUntil, g.goExpires);
+          }
           tx.setLast(lane, job.subject);
           transition(tx, job, "leased");
           return projection(job, g);

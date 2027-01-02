@@ -32,3 +32,37 @@ test("unavailable, untrusted and malformed control responses fail closed",async(
   }
   await assert.rejects(readMoonboysControl(credential,async()=>{throw Error("unavailable");}));
 });
+
+test("coordinator refreshes the owner decision and blocks leases on remote STOP",async t=>{
+  const {fixture} = require("./owner.cjs");
+  const {digest} = require("../../utils/sparky/dispatch/policy");
+  const {createMoonboysCoordinator} = require("../../utils/sparky/dispatch/moonboys-control");
+  const {plan:entries} = require("./hbw-fixture.json");
+  const f=fixture();
+  t.after(f.close);
+  const expires=110000;
+  const hash=digest("brain-217",expires,entries);
+  const fields={target:entries[0][0],brief:entries[0][1],tenant:"brain-217",
+    builder:"GK-BUILDER-01",digest:hash,plan:entries.map(([game,brief])=>({game,brief})),
+    deadline:expires,goExpires:expires,validUntil:105000,controls:[0,1,0]};
+  const q=f.issue("first","moonboys.build",fields);
+  let state={plan:hash,revision:1,expires};
+  let count=0;
+  const api=createMoonboysCoordinator({dispatch:f.api,token:credential,authorize:()=>"gk",
+    clock:()=>100000,request:async()=>{count++;return Response.json(state);}});
+  await api.submit("alice",q);
+  const ticket=await api.claim("node");
+  assert.equal(ticket.leaseUntil,105000);
+  assert.equal((await api.context("node",ticket)).planDigest,hash);
+  assert.equal((await api.renew("node",ticket)).leaseUntil,105000);
+  assert.equal(count,4);
+  state={plan:null,revision:2,expires:0};
+  await assert.rejects(api.finish("node",ticket,"proposal"));
+  assert.equal(f.get(ticket.key).state,"blocked");
+  await assert.rejects(api.context("node",ticket));
+  await assert.rejects(api.claim("node"));
+  await assert.rejects(api.submit("alice",q));
+  state={plan:hash,revision:1,expires};
+  await assert.rejects(api.claim("node"));
+  assert.equal(count,9);
+});

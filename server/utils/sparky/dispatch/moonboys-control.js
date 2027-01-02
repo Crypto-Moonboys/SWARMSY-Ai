@@ -37,4 +37,49 @@ async function requireCurrentPlan(token, claim, request = fetch, clock = Date.no
   return true;
 }
 
-module.exports = {readMoonboysControl,requireCurrentPlan};
+// This is the engineering entry point. The trusted owner supplies the signed
+// control proof and the local transaction. Raw dispatch stays inside the host.
+function createMoonboysCoordinator({dispatch,token,authorize,request=fetch,clock=Date.now}) {
+  const scope = "moonboys.build";
+  async function refresh() {
+    const state = await readMoonboysControl(token,request);
+    const now = clock();
+    if (!Number.isSafeInteger(now)) throw Error("Invalid clock");
+    if (state.revision === 0) throw Error("Moonboys plan closed");
+    const stopped = state.plan === null || state.expires <= now;
+    const id = stopped ? "stop:" + state.revision : "go:" + state.plan;
+    const decision = {scope,revision:state.revision,stopped,id};
+    const proof = await authorize(Object.freeze(decision));
+    dispatch.control(proof,scope,state.revision,stopped,id);
+    if (stopped || state.expires <= clock()) throw Error("Moonboys plan closed");
+    return state;
+  }
+  async function withTicket(ticket,operation) {
+    const state = await refresh();
+    if (!Number.isSafeInteger(ticket.leaseUntil) || state.plan !== ticket.planDigest || state.revision !== ticket.masterRevision ||
+        state.expires !== ticket.goExpires || ticket.leaseUntil <= clock()) {
+      throw Error("Moonboys plan closed");
+    }
+    return operation();
+  }
+  return Object.freeze({
+    async submit(proof,raw) {
+      if (raw?.id !== scope) throw Error("Unexpected scope");
+      await refresh();
+      return dispatch.submit(proof,raw);
+    },
+    async claim(proof) {
+      await refresh();
+      return dispatch.claim(proof,"engineering");
+    },
+    context: (proof,ticket) => withTicket(ticket,()=>dispatch.context(proof,ticket)),
+    renew: (proof,ticket) => withTicket(ticket,()=>{
+      const leaseUntil = dispatch.renew(proof,ticket);
+      return {...ticket,leaseUntil};
+    }),
+    finish: (proof,ticket,result) => withTicket(ticket,()=>dispatch.finish(proof,ticket,result)),
+    retry: (proof,ticket) => withTicket(ticket,()=>dispatch.retry(proof,ticket)),
+  });
+}
+
+module.exports = {readMoonboysControl,requireCurrentPlan,createMoonboysCoordinator};
