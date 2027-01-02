@@ -48,21 +48,34 @@ test("coordinator refreshes the owner decision and blocks leases on remote STOP"
   const q=f.issue("first","moonboys.build",fields);
   let state={plan:hash,revision:1,expires};
   let count=0;
-  const api=createMoonboysCoordinator({dispatch:f.api,token:credential,authorize:()=>"gk",
-    clock:()=>100000,request:async()=>{count++;return Response.json(state);}});
+  let duringSigning=false;
+  let now=100000;
+  let signingDelay=0;
+  const api=createMoonboysCoordinator({dispatch:f.api,token:credential,authorize:async decision=>{
+    now+=signingDelay;
+    if (duringSigning && !decision.stopped) state={plan:null,revision:2,expires:0};
+    return "gk";
+  },
+    clock:()=>now,request:async()=>{count++;return Response.json(state);}});
   await api.submit("alice",q);
   const ticket=await api.claim("node");
   assert.equal(ticket.leaseUntil,105000);
   assert.equal((await api.context("node",ticket)).planDigest,hash);
   assert.equal((await api.renew("node",ticket)).leaseUntil,105000);
-  assert.equal(count,4);
-  state={plan:null,revision:2,expires:0};
+  assert.equal(count,8);
+  signingDelay=5000;
+  await assert.rejects(api.finish("node",ticket,"proposal"));
+  assert.equal(f.get(ticket.key).state,"leased");
+  signingDelay=0;
+  now=100000;
+  duringSigning=true;
   await assert.rejects(api.finish("node",ticket,"proposal"));
   assert.equal(f.get(ticket.key).state,"blocked");
   await assert.rejects(api.context("node",ticket));
   await assert.rejects(api.claim("node"));
   await assert.rejects(api.submit("alice",q));
+  duringSigning=false;
   state={plan:hash,revision:1,expires};
   await assert.rejects(api.claim("node"));
-  assert.equal(count,9);
+  assert.equal(count,17);
 });

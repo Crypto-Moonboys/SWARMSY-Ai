@@ -42,6 +42,7 @@ async function requireCurrentPlan(token, claim, request = fetch, clock = Date.no
 function createMoonboysCoordinator({dispatch,token,authorize,request=fetch,clock=Date.now}) {
   const scope = "moonboys.build";
   async function refresh() {
+    const started = clock();
     const state = await readMoonboysControl(token,request);
     const now = clock();
     if (!Number.isSafeInteger(now)) throw Error("Invalid clock");
@@ -50,8 +51,24 @@ function createMoonboysCoordinator({dispatch,token,authorize,request=fetch,clock
     const id = stopped ? "stop:" + state.revision : "go:" + state.plan;
     const decision = {scope,revision:state.revision,stopped,id};
     const proof = await authorize(Object.freeze(decision));
-    dispatch.control(proof,scope,state.revision,stopped,id);
-    if (stopped || state.expires <= clock()) throw Error("Moonboys plan closed");
+    if (stopped) {
+      dispatch.control(proof,scope,state.revision,true,id);
+      throw Error("Moonboys plan closed");
+    }
+    const latest = await readMoonboysControl(token,request);
+    const checked = clock();
+    if (latest.plan === null && latest.revision === state.revision + 1) {
+      const stop = Object.freeze({scope,revision:latest.revision,stopped:true,id:"stop:"+latest.revision});
+      const stopProof = await authorize(stop);
+      dispatch.control(stopProof,scope,stop.revision,true,stop.id);
+    }
+    if (!Number.isSafeInteger(started) || !Number.isSafeInteger(checked) ||
+        started > now || now > checked || checked - started >= 5000 ||
+        latest.plan !== state.plan || latest.revision !== state.revision ||
+        latest.expires !== state.expires || state.expires <= checked) {
+      throw Error("Moonboys plan closed");
+    }
+    dispatch.control(proof,scope,state.revision,false,id);
     return state;
   }
   async function withTicket(ticket,operation) {
